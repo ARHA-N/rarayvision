@@ -6,10 +6,10 @@ services:
     container_name: rarayvision-db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: rarayvision
       MYSQL_USER: raray
-      MYSQL_PASSWORD: yourpassword
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
     volumes:
       - db_data:/var/lib/mysql
 
@@ -21,6 +21,8 @@ services:
       - db
     env_file:
       - .env
+    environment:
+      DATABASE_URL: mysql+pymysql://raray:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}@db/rarayvision
     volumes:
       - ./backend/uploads:/app/backend/uploads
       - ./backend/models:/app/backend/models

@@ -180,10 +180,10 @@ services:
     image: mariadb:10.11
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: rarayvision
       MYSQL_USER: raray
-      MYSQL_PASSWORD: yourpassword
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
     volumes:
       - db_data:/var/lib/mysql
     ports:
@@ -266,7 +266,7 @@ Create the database and user in MySQL:
 
 ```sql
 CREATE DATABASE rarayvision CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'raray'@'localhost' IDENTIFIED BY 'yourpassword';
+CREATE USER 'raray'@'localhost' IDENTIFIED BY '<generate-a-strong-password>';
 GRANT ALL PRIVILEGES ON rarayvision.* TO 'raray'@'localhost';
 FLUSH PRIVILEGES;
 ```
@@ -480,7 +480,7 @@ To obtain a token, call one of the login endpoints:
 ```bash
 curl -X POST https://yourdomain.com/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"yourpassword"}'
+  -d '{"email":"user@example.com","password":"<your-password>"}'
 ```
 
 ### Google OAuth Login

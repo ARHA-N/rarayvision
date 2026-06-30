@@ -251,7 +251,7 @@ pip install onnxruntime-gpu</pre>
                 </span>
               </button>
               <pre>CREATE DATABASE rarayvision CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'raray'@'localhost' IDENTIFIED BY 'yourpassword';
+CREATE USER 'raray'@'localhost' IDENTIFIED BY '&lt;generate-a-strong-password&gt;';
 GRANT ALL PRIVILEGES ON rarayvision.* TO 'raray'@'localhost';
 FLUSH PRIVILEGES;</pre>
             </div>
@@ -469,7 +469,7 @@ certbot --nginx -d yourdomain.com</pre>
               </button>
               <pre>curl -X POST https://yourdomain.com/api/v1/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"yourpassword","name":"Your Name"}'</pre>
+  -d '{"email":"user@example.com","password":"&lt;your-password&gt;","name":"Your Name"}'</pre>
             </div>
           </div>
         </div>
@@ -486,7 +486,7 @@ certbot --nginx -d yourdomain.com</pre>
               </button>
               <pre>curl -X POST https://yourdomain.com/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"yourpassword"}'
+  -d '{"email":"user@example.com","password":"&lt;your-password&gt;"}'
 
 # Response:
 # {"status":"success","token":"eyJ...","user_id":1}</pre>

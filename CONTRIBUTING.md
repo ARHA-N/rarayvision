@@ -103,7 +103,7 @@ Make sure you have MySQL or MariaDB running with the database configured:
 
 ```sql
 CREATE DATABASE rarayvision CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'raray'@'localhost' IDENTIFIED BY 'yourpassword';
+CREATE USER 'raray'@'localhost' IDENTIFIED BY '<generate-a-strong-password>';
 GRANT ALL PRIVILEGES ON rarayvision.* TO 'raray'@'localhost';
 FLUSH PRIVILEGES;
 ```
