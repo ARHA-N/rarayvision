@@ -7,6 +7,7 @@ from backend.app.schemas.schemas import CreateApiKeyRequest
 from backend.app.database import database as db
 from backend.app.database import models as db_models
 from backend.app.core.config import SECRET_KEY, ALGORITHM
+from backend.app.core.security import hash_api_key
 import jwt
 
 router = APIRouter(prefix="/api/v1/keys", tags=["api_keys"])
@@ -30,7 +31,7 @@ def get_api_keys(current_user: db_models.User = Depends(get_user_from_token)):
         "status": "success", 
         "keys": [{
             "id": k.id, 
-            "key": k.key_string[:8] + "..." + k.key_string[-6:], 
+            "key": k.key_string[:8] + "..." if len(k.key_string) == 64 else k.key_string[:8] + "..." + k.key_string[-6:], 
             "name": k.name, 
             "status": k.status, 
             "usageCount": k.usage_count,
@@ -45,7 +46,7 @@ def create_api_key(req: CreateApiKeyRequest, current_user: db_models.User = Depe
     expires_at = None
     if req.expires_in_days:
         expires_at = datetime.utcnow() + timedelta(days=req.expires_in_days)
-    k = db_models.ApiKey(user_id=current_user.id, key_string=new_key, name=req.name, expires_at=expires_at)
+    k = db_models.ApiKey(user_id=current_user.id, key_string=hash_api_key(new_key), name=req.name, expires_at=expires_at)
     db_session.add(k)
     db_session.commit()
     db_session.refresh(k)
@@ -53,7 +54,7 @@ def create_api_key(req: CreateApiKeyRequest, current_user: db_models.User = Depe
         "status": "success", 
         "key": {
             "id": k.id, 
-            "key": k.key_string, 
+            "key": new_key, 
             "name": k.name, 
             "status": k.status, 
             "usageCount": k.usage_count,

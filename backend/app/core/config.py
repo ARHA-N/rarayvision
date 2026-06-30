@@ -8,9 +8,13 @@ load_dotenv(os.path.join(os.path.abspath(os.path.join(os.path.dirname(__file__),
 DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     DB_USER = os.getenv("DB_USER", "raray")
-    DB_PASS = os.getenv("DB_PASS", "yourpassword")
+    DB_PASS = os.getenv("DB_PASS")
     DB_HOST = os.getenv("DB_HOST", "localhost")
     DB_NAME = os.getenv("DB_NAME", "rarayvision")
+    if not DB_PASS:
+        if os.getenv("ENV", "development").lower() == "production":
+            raise RuntimeError("DB_PASS environment variable is required when DATABASE_URL is not set")
+        DB_PASS = "dev-only-insecure-db-password"
     DATABASE_URL = f"mysql+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}/{DB_NAME}"
 
 # Environment mode: "development" (default) or "production"

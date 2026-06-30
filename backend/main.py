@@ -17,25 +17,38 @@ from backend.app.database.database import Base, engine
 Base.metadata.create_all(bind=engine)
 
 def create_default_admin():
+    """Create an initial admin only when explicit credentials are provided.
+
+    Never ship a built-in username/password. Operators can bootstrap the first
+    admin by setting ADMIN_EMAIL and ADMIN_PASSWORD.
+    """
     from backend.app.database.database import SessionLocal
     from backend.app.database.models import User
     from backend.app.core.security import get_password_hash
-    
+
+    admin_email = os.getenv("ADMIN_EMAIL")
+    admin_password = os.getenv("ADMIN_PASSWORD")
+    if not admin_email or not admin_password:
+        print("ADMIN_EMAIL/ADMIN_PASSWORD not set; skipping initial admin bootstrap")
+        return
+    if len(admin_password) < 12:
+        raise RuntimeError("ADMIN_PASSWORD must be at least 12 characters")
+
     db = SessionLocal()
     try:
-        admin_email = "admin@rarayvision.dfs.co.id"
         admin = db.query(User).filter(User.email == admin_email).first()
         if not admin:
-            print(f"Creating default admin user: {admin_email}")
+            print(f"Creating initial admin user: {admin_email}")
             admin = User(
                 email=admin_email,
-                password_hash=get_password_hash("askingme"),
-                name="System Admin"
+                password_hash=get_password_hash(admin_password),
+                name=os.getenv("ADMIN_NAME", "System Admin")
             )
             db.add(admin)
             db.commit()
     except Exception as e:
-        print(f"Failed to create default admin: {e}")
+        print(f"Failed to create initial admin: {e}")
+        raise
     finally:
         db.close()
 
